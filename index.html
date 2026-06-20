@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minivan Hotdog Tycoon</title>
+    <style>
+        body {
+            background-color: #34495e;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 { margin: 5px 0; color: #f1c40f; text-shadow: 2px 2px #c0392b; }
+
+        #game-container {
+            width: 800px;
+            background: #2c3e50;
+            border: 6px solid #f39c12;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #1a252f;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .game-layout {
+            display: flex;
+            gap: 20px;
+        }
+
+        /* Area Minivan & Panggangan */
+        .kitchen-area {
+            flex: 2;
+            background: #7f8c8d;
+            border-radius: 10px;
+            padding: 15px;
+            border: 4px solid #bdc3c7;
+        }
+
+        .grill-section {
+            background: #34495e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .sausage-slots {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            min-height: 90px;
+        }
+
+        .sausage-slot {
+            width: 70px;
+            height: 90px;
+            background: #22313f;
+            border: 2px dashed #95a5a6;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 5px;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        .sausage {
+            width: 50px;
+            height: 20px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            transition: background 0.3s;
+        }
+        .raw { background: #e74c3c; }
+        .cooked { background: #d35400; box-shadow: 0 0 8px #f39c12; }
+        .burnt { background: #2c3e50; }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill { width: 0%; height: 100%; background: #2ecc71; }
+
+        /* Area Meja Racik */
+        .prep-station {
+            margin-top: 20px;
+            background: #d35400;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .topping-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        /* Area Pembeli */
+        .customer-area {
+            flex: 1;
+            background: #ecf0f1;
+            color: #2c3e50;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .customer-box {
+            width: 100%;
+            background: white;
+            border: 3px solid #3498db;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            box-sizing: border-box;
+            margin-top: 20px;
+        }
+
+        .bubble {
+            background: #f1c40f;
+            padding: 8px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        button {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { opacity: 0.9; }
+        button:disabled { background: #95a5a6; cursor: not-allowed; }
+        
+        .btn-sauce { background: #e74c3c; }
+        .btn-mustard { background: #f1c40f; color: #2c3e50; }
+
+        /* Overlay Toko / Upgrade */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .shop-box {
+            background: #2c3e50;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 4px solid #f1c40f;
+            max-width: 400px;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <h1>🚐 MINIVAN HOTDOG TYCOON 🌭</h1>
+    <p style="margin: 0 0 15px 0; color: #bdc3c7;">Kelola minivan jualanmu di pinggir jalan kota!</p>
+
+    <div id="game-container">
+        <!-- Bar Status Utama -->
+        <div class="status-bar">
+            <div>Hari: <span id="lbl-day">1</span></div>
+            <div>Waktu: <span id="lbl-time">60</span>s</div>
+            <div>Uang: $<span id="lbl-money">0</span></div>
+            <div>Target Hari Ini: $<span id="lbl-target">50</span></div>
+        </div>
+
+        <div class="game-layout">
+            <!-- Sisi Dapur / Minivan -->
+            <div class="kitchen-area">
+                <h3>Bagian Dalam Minivan</h3>
+                <button id="btn-cook" onclick="cookSausage()">🔥 Panggang Sosis Menta ($5)</button>
+                
+                <div class="grill-section">
+                    <strong>Panggangan Sosis (Klik sosis MATANG untuk dipindah ke piring):</strong>
+                    <div class="sausage-slots" id="grill-slots">
+                        <!-- Slot panggangan akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+
+                <div class="prep-station">
+                    <strong>Meja Racik Hotdog Saji:</strong>
+                    <p>Sosis di Piring: <span id="lbl-ready-sausage">0</span> | Roti Tersedia: <span id="lbl-bread">Banyak</span></p>
+                    <p>Racikan Sekarang: <span id="lbl-current-craft" style="font-weight:bold; color:#f1c40f;">Kosong</span></p>
+                    <div class="topping-buttons">
+                        <button onclick="addIngredient('Roti + Sosis')">🍞 Ambil Roti & Sosis</button>
+                        <button class="btn-sauce" onclick="addIngredient('+ Saus Tomat')">+ Saus Tomat</button>
+                        <button class="btn-mustard" onclick="addIngredient('+ Mustard')">+ Mustard</button>
+                        <button style="background:#9b59b6;" onclick="resetCraft()">🗑️ Buang</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sisi Konsumen -->
+            <div class="customer-area">
+                <h3>Antrean Jalanan</h3>
+                <div id="customer-container">
+                    <div class="customer-box" id="customer-box">
+                        <div style="font-size: 3rem;">🧍</div>
+                        <strong>Pembeli Lapar</strong>
+                        <div class="bubble" id="customer-request">Menunggu pesanan...</div>
+                        <br>
+                        <button style="width: 100%;" onclick="serveCustomer()">Sajikan Hotdog!</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Layar Ganti Hari & Upgrade Toko -->
+    <div id="shop-overlay" class="overlay hidden">
+        <div class="shop-box">
+            <h2 id="shop-title">Hari Selesai!</h2>
+            <p id="shop-status"></p>
+            <h3>Toko Upgrade Minivan:</h3>
+            <p>Uang Anda saat ini: $<span id="shop-money">0</span></p>
+            <div style="display:flex; flex-direction:column; gap:10px; text-align:left; margin-bottom:20px;">
+                <button onclick="buyUpgrade('grill')">⚡ Upgrade Slot Panggangan ($40) <br><small>Menambah 1 kapasitas panggangan sosis</small></button>
+                <button onclick="buyUpgrade('speed')" style="background:#3498db;">⏱️ Saus Botol Cepat ($30) <br><small>Mempercepat waktu panggangan sosis</small></button>
+            </div>
+            <button onclick="startNextDay()" style="background:#2ecc71; width:100%; font-size:1.2rem;">Mulai Hari Berikutnya ➡️</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA GAME ---
+        let money = 0;
+        let day = 1;
+        let timeLeft = 60;
+        let dayTarget = 50;
+        let gameTimer;
+        let customerTimer;
+
+        // Upgrade stats
+        let maxGrillSlots = 3;
+        let cookingSpeed = 1; // pengali kecepatan
+
+        // State Dapur
+        let grill = []; // menyimpan object sosis { status: 'raw'|'cooked'|'burnt', progress: 0 }
+        let readySausages = 0;
+        let currentCraft = [];
+
+        // State Pembeli
+        let currentCustomerOrder = ""; // jenis pesanan
+        const orderTypes = ["Hotdog Polos", "Hotdog + Saus Tomat", "Hotdog + Mustard", "Hotdog Lengkap"];
+
+        // --- INISIALISASI ---
+        function initGame() {
+            renderGrillSlots();
+            generateCustomer();
+            startTimers();
+            updateUI();
+        }
+
+        function startTimers() {
+            // Timer Hitung Mundur Waktu Jualan
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    endDay();
+                }
+                updateUI();
+            }, 1000);
+
+            // Pergerakan panggangan sosis
+            setInterval(() => {
+                let changed = false;
+                grill.forEach(sausage => {
+  
